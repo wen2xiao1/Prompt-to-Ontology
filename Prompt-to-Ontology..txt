@@ -1,0 +1,69 @@
+$ git config --global user.name "JeffXu"
+$ git config --global user.email qizhuxu@163.com
+
+
+# 先看名字/ID
+docker ps -a
+
+# 删除（替换成你的容器名/ID）
+docker rm -f ubuntu22.04
+
+# 重新建一个干净的 Ubuntu22
+docker run -itd --name ubuntu22 ubuntu:22.04
+cd /workspace
+git clone https://github.com/wenhaoyu-bryan/Prompt-to-Ontology.git
+cd Prompt-to-Ontology
+
+
+docker run -itd --name ubuntu22a -p 5174:5174 -p 8765:8765 -v D:\DATA\VM\Prompt-to-Ontology:/workspace/Prompt-to-Ontology ubuntu:22.04
+
+
+
+# 进去容器：
+docker exec -it ubuntu22a bash
+# 在 Ubuntu 容器里安装 git、python、node、npm
+apt update && apt install -y git python3-pip nodejs npm
+apt update && apt install -y vim curl
+apt remove -y libnode-dev nodejs-doc && apt autoremove -y
+curl -fsSL https://deb.nodesource.com/setup_20.x | bash -
+apt install -y nodejs
+
+cd /workspace/Prompt-to-Ontology/backend
+cp .env.example .env
+vi .env
+
+OPENAI_API_KEY=你的KEY
+NEO4J_URI=bolt://host.docker.internal:7687
+NEO4J_USER=neo4j
+NEO4J_PASSWORD=h?8
+
+pip install -r requirements.txt
+python3 main.py
+
+---
+docker exec -it ubuntu22a bash
+cd /workspace/Prompt-to-Ontology/frontend
+
+rm -rf node_modules package-lock.json
+npm install
+npm run dev -- --host --port 5174
+
+-----------------
+1、启动容器
+docker start ubuntu22a
+2、powershell进入容器，启动后端
+docker exec -it ubuntu22a bash
+cd /workspace/Prompt-to-Ontology/backend
+python3 main.py
+3、新开powershell，进入容器，启动前端
+docker exec -it ubuntu22a bash
+cd /workspace/Prompt-to-Ontology/frontend
+npm run dev -- --host --port 5174
+4、访问
+http://localhost:5174
+
+
+
+docker inspect -f '{{range .Mounts}}{{.Type}} | {{.Source}} → {{.Destination}} (RW={{.RW}}){{println}}{{end}}' ubuntu22a
+docker inspect -f '{{range .Mounts}}{{.Type}} | {{.Source}} → {{.Destination}} (RW={{.RW}}){{println}}{{end}}' nano-ontoprompt
+
